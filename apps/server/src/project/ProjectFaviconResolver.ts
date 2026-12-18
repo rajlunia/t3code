@@ -647,14 +647,15 @@ const make = Effect.gen(function* () {
     const root = yield* list(".");
     for (const base of root.includes("ios") ? [".", "ios"] : ["."]) {
       const files = base === "." ? root : yield* list(base);
-      const project = files.find((name) => name.endsWith(".xcodeproj"));
-      if (!project) continue;
-      const target = path.basename(project, ".xcodeproj");
-      if (!files.includes(target)) continue;
-      for (const catalog of ["Assets.xcassets", "Images.xcassets", "Resources/Assets.xcassets"]) {
-        const dir = path.join(base, target, catalog, "AppIcon.appiconset");
-        const icon = yield* findIconFromSource(projectCwd, path.join(dir, "Contents.json"));
-        if (icon) return icon;
+      for (const project of files) {
+        if (!project.endsWith(".xcodeproj")) continue;
+        const target = path.basename(project, ".xcodeproj");
+        if (!files.includes(target)) continue;
+        for (const catalog of ["Assets.xcassets", "Images.xcassets", "Resources/Assets.xcassets"]) {
+          const dir = path.join(base, target, catalog, "AppIcon.appiconset");
+          const icon = yield* findIconFromSource(projectCwd, path.join(dir, "Contents.json"));
+          if (icon) return icon;
+        }
       }
     }
     const android: string[] = [];
